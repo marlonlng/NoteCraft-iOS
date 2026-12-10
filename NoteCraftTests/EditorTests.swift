@@ -12,7 +12,12 @@ struct EditorTests {
         let window: UIWindow
     }
 
-    private func makeEditor(_ text: String, fileName: String = "notes.txt", configure: (inout EditorSettings) -> Void = { _ in }) async throws -> Fixture {
+    private func makeEditor(
+        _ text: String,
+        fileName: String = "notes.txt",
+        sizeClass: UIUserInterfaceSizeClass = .compact,
+        configure: (inout EditorSettings) -> Void = { _ in }
+    ) async throws -> Fixture {
         let url = try TestSupport.makeTemporaryFolder().appendingPathComponent(fileName)
         try Data(text.utf8).write(to: url)
         let store = SettingsStore(defaults: TestSupport.makeDefaults())
@@ -21,6 +26,7 @@ struct EditorTests {
         nonisolated(unsafe) let opening = document
         #expect(await opening.open())
         let editor = EditorViewController(document: document, settingsStore: store)
+        editor.traitOverrides.horizontalSizeClass = sizeClass
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         window.rootViewController = UINavigationController(rootViewController: editor)
         window.isHidden = false
@@ -87,6 +93,20 @@ struct EditorTests {
         editor.setMarkdownLayout(.previewOnly)
         #expect(editor.markdownLayout == .editorOnly)
         #expect(editor.navigationItem.rightBarButtonItems?.count == 1)
+    }
+
+    @Test func showsEditorAndPreviewSideBySideWhenWide() async throws {
+        let fixture = try await makeEditor("# Title\n", fileName: "readme.md", sizeClass: .regular)
+        let editor = fixture.editor
+        #expect(editor.allowsSideBySide)
+        #expect(editor.markdownLayout == .editorAndPreview)
+        #expect(!editor.textView.isHidden && editor.preview?.view.isHidden == false)
+        editor.togglePreview()
+        #expect(editor.markdownLayout == .previewOnly)
+        editor.togglePreview()
+        #expect(editor.markdownLayout == .editorOnly)
+        editor.togglePreview()
+        #expect(editor.markdownLayout == .editorAndPreview)
     }
 
     @Test func opensWithTheRequestedLayout() async throws {
