@@ -1,0 +1,11 @@
+.DS_Store
+build/
+DerivedData/
+*.xcresult
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+.swiftpm/
+.build/
+Config/Local.xcconfig

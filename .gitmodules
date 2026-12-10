@@ -1,0 +1,3 @@
+[submodule "Vendor/NoteCraft"]
+	path = Vendor/NoteCraft
+	url = https://github.com/marlonlng/NoteCraft.git
