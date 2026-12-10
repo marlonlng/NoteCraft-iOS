@@ -36,9 +36,16 @@ enum ScreenshotMode {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return try demoDocuments(german: german).map { document in
             let url = folder.appendingPathComponent(document.name)
-            try Data(document.text.utf8).write(to: url)
+            try contents(of: document).write(to: url)
             return url
         }
+    }
+
+    /// The bytes of a demo document: the customer lists as Windows-1252 with CRLF, like a file from Windows, so the
+    /// encoding shows below the file name; everything else as UTF-8 with LF.
+    static func contents(of document: (name: String, text: String)) throws -> Data {
+        guard document.name.hasSuffix(".csv") else { return Data(document.text.utf8) }
+        return try TextEncoding.windows1252.encode(LineEnding.normalize(document.text, to: .crlf))
     }
 
     private static let nginx = """
@@ -87,9 +94,9 @@ enum ScreenshotMode {
         ("Meeting notes.txt", """
         Team sync, Tuesday
 
-        - Release 1.3 is planned for November 18
+        - NoteCraft 1.4 comes to iPhone and iPad
         - Store texts are ready in English and German
-        - Screenshots: session, Markdown toolbar, encodings
+        - Screenshots: Mac, iPhone, iPad
 
         Open questions
         - Which screenshot goes first?
@@ -101,13 +108,13 @@ enum ScreenshotMode {
         ("Release checklist.md", """
         # Release checklist
 
-        Version **1.3** adds a Markdown toolbar.
+        Version **1.4** brings NoteCraft to iPhone and iPad.
 
         ## Before the release
         - [x] Update the store texts
         - [x] Take new screenshots
         - [ ] Submit for review
-        - [ ] Publish on *November 18*
+        - [ ] Publish on *December 18*
 
         ## Languages
 
@@ -116,7 +123,7 @@ enum ScreenshotMode {
         | English | done | done |
         | German | done | in progress |
 
-        > Unsaved documents are kept when you quit.
+        > Documents in the NoteCraft folder in iCloud Drive are on every device.
 
         Run `swift test` before every release.
 
@@ -150,9 +157,9 @@ enum ScreenshotMode {
         ("Besprechung.txt", """
         Teamrunde, Dienstag
 
-        - Version 1.3 erscheint am 18. November
+        - NoteCraft 1.4 kommt auf iPhone und iPad
         - Store-Texte auf Deutsch und Englisch sind fertig
-        - Screenshots: Sitzung, Markdown-Symbolleiste, Kodierungen
+        - Screenshots: Mac, iPhone, iPad
 
         Offene Fragen
         - Welcher Screenshot kommt zuerst?
@@ -164,13 +171,13 @@ enum ScreenshotMode {
         ("Release-Checkliste.md", """
         # Release-Checkliste
 
-        Version **1.3** bringt eine Markdown-Symbolleiste.
+        Version **1.4** bringt NoteCraft auf iPhone und iPad.
 
         ## Vor der Veröffentlichung
         - [x] Store-Texte aktualisieren
         - [x] Neue Screenshots aufnehmen
         - [ ] Zur Prüfung einreichen
-        - [ ] Am *18. November* veröffentlichen
+        - [ ] Am *18. Dezember* veröffentlichen
 
         ## Sprachen
 
@@ -179,7 +186,7 @@ enum ScreenshotMode {
         | Englisch | fertig | fertig |
         | Deutsch | fertig | in Arbeit |
 
-        > Ungesicherte Dokumente bleiben beim Beenden erhalten.
+        > Dokumente im Ordner „NoteCraft“ in iCloud Drive sind auf allen Geräten da.
 
         Vor jeder Veröffentlichung `swift test` ausführen.
 
